@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Lapor Warga RT 05 - Tugas 5 IF133",
+    "description": "Koleksi pengujian endpoint happy path dan negative path untuk Lapor Warga API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "wargaPassword", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "wargaToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "createdReportId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Login Warga (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('wargaToken', data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"warga01\",\n  \"password\": \"{{wargaPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Auth - Login Admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('adminToken', data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"adminrt\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Negative - GET Reports Tanpa Token (401)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports"
+      }
+    },
+    {
+      "name": "4. GET Categories (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories"
+      }
+    },
+    {
+      "name": "5. GET Reports (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{wargaToken}}" }],
+        "url": "{{baseUrl}}/api/reports"
+      }
+    },
+    {
+      "name": "6. Negative - POST Report Invalid Payload (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{wargaToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"ab\",\n  \"description\": \"pendek\",\n  \"location\": \"\",\n  \"categoryId\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "7. POST Create Report Valid (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('createdReportId', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{wargaToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Pagar taman Blok D patah\",\n  \"description\": \"Engsel pagar taman patah sejak kemarin sore dan perlu diperbaiki.\",\n  \"location\": \"Taman Blok D\",\n  \"categoryId\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Negative - Warga Akses PATCH Status Admin (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{wargaToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reports/{{createdReportId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Diproses\",\n  \"adminNote\": \"Mencoba ubah tanpa izin admin\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9. PATCH Update Status oleh Admin (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reports/{{createdReportId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Diproses\",\n  \"adminNote\": \"Tukang las sudah dihubungi.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. Negative - Warga Edit Laporan Sudah Diproses (409)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{wargaToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reports/{{createdReportId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ubah judul setelah diproses\",\n  \"description\": \"Harus ditolak dengan 409 Conflict karena status bukan Baru.\",\n  \"location\": \"Taman Blok D\",\n  \"categoryId\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "11. DELETE Report oleh Admin (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/reports/{{createdReportId}}"
+      }
+    },
+    {
+      "name": "12. Negative - GET Report Tidak Ada (404)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{wargaToken}}" }],
+        "url": "{{baseUrl}}/api/reports/999"
+      }
+    }
+  ]
+}
