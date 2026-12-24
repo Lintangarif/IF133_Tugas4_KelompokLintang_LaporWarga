@@ -1,0 +1,25 @@
+# .NET / ASP.NET Core
+backend/bin/
+backend/obj/
+backend/publish/
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/Properties/launchSettings.local.json
+
+# Angular / Node.js
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
+
+# Environment & Secrets
+.env
+.env.*
+appsettings.Local.json
+
+# OS & Logs
+*.log
+.DS_Store
+Thumbs.db
+~$*
