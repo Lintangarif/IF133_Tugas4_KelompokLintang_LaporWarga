@@ -1,0 +1,27 @@
+@if (auth.session(); as user) {
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand">Lapor Warga RT 05</span>
+        <nav class="nav-tabs" aria-label="Navigasi utama">
+          <a routerLink="/reports" routerLinkActive="active" class="nav-btn">Daftar Aduan</a>
+          <a routerLink="/categories" routerLinkActive="active" class="nav-btn">Kategori</a>
+        </nav>
+      </div>
+
+      <div class="user-group">
+        <div class="user-meta">
+          <span class="user-name">{{ user.fullName }}</span>
+          <span class="user-role">{{ user.role }} | {{ user.blockNumber }}</span>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="auth.logout()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <router-outlet />
+  </main>
+} @else {
+  <router-outlet />
+}
