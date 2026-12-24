@@ -87,6 +87,7 @@ public class AuthController : ControllerBase
         return Ok(new LoginResponseDto
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
+            UserId = user.Id,
             Username = user.Username,
             FullName = user.FullName,
             BlockNumber = user.BlockNumber,
